@@ -21,6 +21,7 @@ export default function GameCard({ game }: GameCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [tooltipPos, setTooltipPos] = useState<'left' | 'right'>('right');
   const [showMobileInfo, setShowMobileInfo] = useState(false);
+  const [wideImage, setWideImage] = useState(false);
   const [imgError, setImgError] = useState(false);
   const isMobile = useIsMobile();
 
@@ -152,7 +153,8 @@ export default function GameCard({ game }: GameCardProps) {
           alt={game.title}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          onLoad={event => setWideImage(event.currentTarget.naturalWidth >= event.currentTarget.naturalHeight)}
+          className={'absolute inset-0 h-full w-full object-center ' + (wideImage ? 'object-contain' : 'object-cover')}
           srcSet={thumbSrc ? `${thumbSrc} 300w, ${coverSrc} 600w` : undefined}
           sizes="(max-width: 768px) 33vw, (max-width: 1200px) 20vw, 14vw"
           onError={() => setImgError(true)}
@@ -177,6 +179,8 @@ export default function GameCard({ game }: GameCardProps) {
         )}
       </div>
 
+      <p className="md:hidden truncate px-1 pt-1 text-xs leading-5 text-[#d5e0e9]">{game.title}</p>
+
       {/* ======================== */}
       {/* 移动端：点击弹出信息面板 */}
       {/* ======================== */}
@@ -184,7 +188,7 @@ export default function GameCard({ game }: GameCardProps) {
         <div className="absolute inset-0 z-50 bg-[#171a21]/70 backdrop-blur-[2px] flex flex-col justify-end">
           <div className="p-2 space-y-1.5">
             {/* 游戏名 */}
-            <h3 className="text-[10px] font-bold text-white leading-tight line-clamp-2">{game.title}</h3>
+            <h3 className="text-xs font-bold text-white leading-tight line-clamp-2">{game.title}</h3>
 
             {/* 状态 */}
             <div className="flex items-center gap-1">
@@ -200,7 +204,7 @@ export default function GameCard({ game }: GameCardProps) {
               }).filter(t => t !== tagConfig.mobileTag).map(tag => {
                 const isSpecial = tag === '实战项目' || tag === '小想法';
                 return (
-                  <span key={tag} className={`text-[8px] px-1 py-0.5 rounded border ${
+                  <span key={tag} className={`text-[10px] px-1 py-0.5 rounded border ${
                     isSpecial
                       ? 'bg-[#a4d007]/20 text-[#a4d007] border-[#a4d007]/50 font-bold'
                       : 'bg-[#202d39] text-[#66c0f4] border-[#2a475e]/50'

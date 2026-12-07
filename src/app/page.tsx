@@ -20,7 +20,12 @@ const MOBILE_TAG = tagConfig.mobileTag;
 // 合并为完整列表，用于匹配计算
 const CORE_TAGS: string[] = [...TAG_TIERS.core, ...TAG_TIERS.sub, ...TAG_TIERS.mode];
 
+const normalizedTags = new Map(gamesData.filter(Boolean).map(game => [
+  game.id, new Set(game.tags.flatMap(tag => TAG_MAPPING[tag] ? [tag, TAG_MAPPING[tag]] : [tag])),
+]));
+
 export default function Home() {
+  const [status, setStatus] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const gameListRef = useRef<HTMLDivElement>(null);
@@ -75,29 +80,16 @@ export default function Home() {
   const { anchorGames, mobileGames, normalGames } = useMemo(() => {
     let result = [...gamesData].filter(game => game !== null);
 
-    // 搜索过滤
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(game =>
-        game.title.toLowerCase().includes(q) ||
-        (game.tags && game.tags.some(t => t.toLowerCase().includes(q)))
-      );
-    }
-
-    // 标签过滤：选中核心标签时，匹配所有相关的原始标签
-    if (selectedTag) {
-      result = result.filter(game => {
-        if (!game.tags) return false;
-        return game.tags.some(rawTag => {
-          // 直接匹配
-          if (rawTag === selectedTag) return true;
-          // 通过映射匹配（Mobile→手游 由 mapping 配置统一处理）
-          const mapped = TAG_MAPPING[rawTag];
-          if (mapped === selectedTag) return true;
-          return false;
-        });
-      });
-    }
+    const query = searchQuery.trim().toLowerCase();
+    const exactTag = CORE_TAGS.find(tag => tag.toLowerCase() === query);
+    result = result.filter(game => {
+      const tags = normalizedTags.get(game.id)!;
+      if (status && game.playStatus !== status) return false;
+      if (selectedTag && !tags.has(selectedTag)) return false;
+      if (exactTag) return tags.has(exactTag);
+      return !query || game.title.toLowerCase().includes(query) ||
+        [...tags].some(tag => tag.toLowerCase().includes(query));
+    });
 
     const anchors: typeof result = [];
     const mobiles: typeof result = [];
@@ -118,7 +110,7 @@ export default function Home() {
       if (games.length <= 1) return games;
       
       // 获取游戏匹配的所有核心标签
-      const getMatchedTags = (g: any) => {
+      const getMatchedTags = (g: (typeof result)[number]) => {
         const matched = new Set<string>();
         (g.tags || []).forEach((t: string) => {
           if (CORE_TAGS.includes(t)) matched.add(t);
@@ -130,7 +122,7 @@ export default function Home() {
       
       // 生成复合排序码：Sub-Genre编号(2位) + Genre编号(2位) + Mode编号(2位)
       // 这样 Sub-Genre 相同的游戏一定相邻，Genre 作为次要排序
-      const getSortKey = (g: any): string => {
+      const getSortKey = (g: (typeof result)[number]): string => {
         const matched = getMatchedTags(g);
         
         // 找到最具体的 Sub-Genre（第一个匹配的）
@@ -172,7 +164,7 @@ export default function Home() {
       mobileGames: genreGroupSort(mobiles),
       normalGames: genreGroupSort(normals)
     };
-  }, [selectedTag, searchQuery]);
+  }, [selectedTag, searchQuery, status]);
 
   return (
     <main className="min-h-screen flex flex-col">
@@ -193,7 +185,7 @@ export default function Home() {
               type="text"
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              placeholder="🔍 搜索游戏..."
+              aria-label="搜索游戏或标签" placeholder="搜索游戏或标签"
               className="px-4 py-2 text-sm bg-[#202d39] border border-[#3d4450]/50 rounded text-white placeholder-[#8f98a0] outline-none focus:border-[#66c0f4] w-56 md:w-64 transition-colors"
             />
             {searchQuery && (
@@ -212,11 +204,13 @@ export default function Home() {
         tagTiers={displayTags}
         selectedTag={selectedTag}
         onSelectTag={handleSelectTag}
-        searchQuery={searchQuery}
-        onSearch={handleSearch}
+        status={status}
+        onStatus={setStatus}
+        count={anchorGames.length + normalGames.length + mobileGames.length}
+        onReset={() => { handleSelectTag(null); setStatus(''); }}
       />
       
-      <div ref={gameListRef} className="max-w-7xl mx-auto w-full flex-grow pb-10">
+      <div ref={gameListRef} className="scroll-mt-14 max-w-7xl mx-auto w-full flex-grow pb-10">
         {/* 区域 1：参与研发的项目 (最顶部) */}
         {anchorGames.length > 0 && (
           <div className="mt-8 mb-12">

@@ -200,6 +200,7 @@
           <div class="form-group" style="max-width:160px">
             <label>AppID</label>
             <input type="text" id="editAppId">
+            <label for="editIdSource">编号来源</label><select id="editIdSource"><option value="">无 / 待确认</option><option value="steam">Steam</option><option value="heybox">小黑盒</option></select>
           </div>
         </div>
 
@@ -370,6 +371,7 @@
       document.getElementById('editId').value = game.id;
       document.getElementById('editTitle').value = game.title || '';
       document.getElementById('editAppId').value = game.appId || '';
+      document.getElementById('editIdSource').value = game.idSource || '';
       document.getElementById('editStatus').value = game.playStatus || 'playing';
       document.getElementById('editTags').value = (game.tags || []).join(', ');
       document.getElementById('editWeight').value = game.orderWeight || 0;
@@ -391,6 +393,7 @@
       document.getElementById('editId').value = '';
       document.getElementById('editTitle').value = '';
       document.getElementById('editAppId').value = '';
+      document.getElementById('editIdSource').value = '';
       document.getElementById('editStatus').value = 'playing';
       document.getElementById('editTags').value = '';
       document.getElementById('editWeight').value = '0';
@@ -413,7 +416,8 @@
       const id = document.getElementById('editId').value;
       const data = {
         title: document.getElementById('editTitle').value.trim(),
-        appId: document.getElementById('editAppId').value.trim(),
+        appId: document.getElementById('editAppId').value.trim() || null,
+        idSource: document.getElementById('editIdSource').value || null,
         playStatus: document.getElementById('editStatus').value,
         tags: document.getElementById('editTags').value.split(/[,，]/).map(t => t.trim()).filter(Boolean),
         orderWeight: parseInt(document.getElementById('editWeight').value) || 0,
@@ -507,18 +511,17 @@
 
     // 一键自动抓取：按游戏 idSource 自动分流
     // - Steam 游戏：Steam CDN 封面 + Steam 标签/名称
-    // - 手游（idSource=heybox）：小黑盒→TapTap→好游快爆→Bing 级联封面
+    // - 非 Steam：已核实的图源或唯一身份匹配
     async function autoFetchSteam() {
       const id = document.getElementById('editId').value;
       const appId = document.getElementById('steamAppIdInput').value.trim();
       const game = id ? allGames.find(g => g.id === id) : null;
-      const isMobileGame = game && (game.idSource === 'heybox' ||
-        (!game.appId && (game.tags || []).includes('Mobile')));
+      const isMobileGame = game && (game.idSource === 'heybox' || (!game.idSource && (!appId || (game.tags || []).includes('Mobile'))));
 
       if (!isMobileGame && !appId) return toast('请输入 AppID', 'error');
 
       const status = document.getElementById('fetchStatus');
-      status.innerHTML = isMobileGame ? '⏳ 正在抓取手游封面（小黑盒/TapTap/好游快爆）...' : '⏳ 正在抓取封面...';
+      status.innerHTML = isMobileGame ? '⏳ 正在核对非 Steam 封面...' : '⏳ 正在抓取封面...';
 
       // 1. 抓取封面（按来源分流）
       if (id) {
@@ -542,13 +545,14 @@
             status.innerHTML = '✅ 封面OK ⏳ 正在抓取标签...';
           } else {
             if (isMobileGame) {
-              status.innerHTML = '❌ 抓取失败: ' + (result.error || '');
+              status.textContent = result.error || '未找到可确认的封面';
               setTimeout(() => { status.innerHTML = ''; }, 8000);
               return;
             }
             status.innerHTML = '❌ 封面失败 ⏳ 正在抓取标签...';
           }
         } catch (e) {
+          if (isMobileGame) { status.textContent = '抓取失败，已保留原图'; return; }
           status.innerHTML = '❌ 封面失败 ⏳ 正在抓取标签...';
         }
       } else {

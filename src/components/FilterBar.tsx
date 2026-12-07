@@ -1,168 +1,55 @@
 'use client';
 
 import { useState } from 'react';
-import { useIsMobile } from '@/hooks/useIsMobile';
-
-interface TagTiers {
-  core: string[];
-  sub: string[];
-  mode: string[];
-}
 
 interface FilterBarProps {
-  tagTiers: TagTiers;
+  tagTiers: { core: string[]; sub: string[]; mode: string[] };
   selectedTag: string | null;
   onSelectTag: (tag: string | null) => void;
-  searchQuery: string;
-  onSearch: (query: string) => void;
+  status: string;
+  onStatus: (value: string) => void;
+  onReset: () => void;
+  count: number;
 }
 
-function TagButton({ tag, isSelected, onClick, compact = false }: { tag: string; isSelected: boolean; onClick: () => void; compact?: boolean }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`${compact ? 'px-2.5 py-1 text-xs' : 'px-4 py-1.5 text-sm'} rounded-sm font-medium transition-all duration-200 whitespace-nowrap ${
-        isSelected
-          ? 'bg-gradient-to-r from-[#47bfff] to-[#1a44c2] text-white shadow-[0_0_10px_rgba(71,191,255,0.3)]'
-          : 'bg-[#202d39] text-[#c7d5e0] hover:bg-[#2a475e] hover:text-white border border-[#3d4450]/50'
-      }`}
-    >
-      {tag}
-    </button>
-  );
-}
-
-export default function FilterBar({ tagTiers, selectedTag, onSelectTag, searchQuery, onSearch }: FilterBarProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const isMobile = useIsMobile();
-
-  const tierConfig = [
-    { label: 'Genre', tags: tagTiers.core },
-    { label: 'Sub-Genre', tags: tagTiers.sub },
-    { label: 'Mode', tags: tagTiers.mode },
+export default function FilterBar({ tagTiers, selectedTag, onSelectTag, status, onStatus, onReset, count }: FilterBarProps) {
+  const [expanded, setExpanded] = useState(false);
+  const common = tagTiers.core.slice(0, 5);
+  const groups = [
+    { label: '类型', tags: tagTiers.core },
+    { label: '细分玩法', tags: tagTiers.sub },
+    { label: '模式与平台', tags: tagTiers.mode },
   ];
-
-  const handleTagClick = (tag: string | null) => {
-    onSelectTag(tag);
-    // 移动端选中后自动收起
-    if (isMobile) {
-      setIsExpanded(false);
-    }
+  const button = 'px-2.5 py-1 rounded text-sm border border-[#3d4450] hover:border-[#66c0f4]';
+  const selectTag = (tag: string) => {
+    onSelectTag(selectedTag === tag ? null : tag);
+    setExpanded(false);
   };
 
-  // 「全部游戏」= 重置标签 + 搜索
-  const resetAll = () => {
-    onSelectTag(null);
-    onSearch('');
-  };
-
-  // ========================
-  // 移动端：折叠/展开模式
-  // ========================
-  if (isMobile) {
-    return (
-      <div className="sticky top-0 z-30 bg-[#1b2838]/95 backdrop-blur-md border-b border-[#2a475e] shadow-lg">
-        <div className="px-3 py-2">
-          {/* 收起状态：一行显示当前选中 + 展开按钮 */}
-          {!isExpanded && (
-            <div className="flex items-center gap-2">
-              <TagButton
-                tag="全部游戏"
-                isSelected={selectedTag === null && !searchQuery}
-                onClick={resetAll}
-                compact
-              />
-              {selectedTag && (
-                <TagButton
-                  tag={selectedTag}
-                  isSelected={true}
-                  onClick={() => handleTagClick(null)}
-                  compact
-                />
-              )}
-              <button
-                onClick={() => setIsExpanded(true)}
-                className="ml-auto px-3 py-1 text-xs text-[#66c0f4] border border-[#66c0f4]/40 rounded-sm bg-[#202d39] hover:bg-[#2a475e] transition-colors flex items-center gap-1"
-              >
-                展开游戏类型 ▾
-              </button>
-            </div>
-          )}
-
-          {/* 展开状态：完整三级标签 */}
-          {isExpanded && (
-            <div className="space-y-2.5">
-              {/* 顶部：标题 + 收起按钮 */}
-              <div className="flex items-center justify-between pb-1 border-b border-[#2a475e]/50">
-                <TagButton
-                  tag="全部游戏"
-                  isSelected={selectedTag === null}
-                  onClick={resetAll}
-                  compact
-                />
-                <button
-                  onClick={() => setIsExpanded(false)}
-                  className="px-3 py-1 text-xs text-[#66c0f4] border border-[#66c0f4]/40 rounded-sm bg-[#202d39] hover:bg-[#2a475e] transition-colors"
-                >
-                  收起游戏类型 ▴
-                </button>
-              </div>
-
-              {tierConfig.map(({ label, tags }, tierIdx) => (
-                tags.length > 0 && (
-                  <div key={tierIdx}>
-                    <span className="text-[#8f98a0] text-xs font-bold mb-1 block">{label}</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {tags.map(tag => (
-                        <TagButton
-                          key={tag}
-                          tag={tag}
-                          isSelected={selectedTag === tag}
-                          onClick={() => handleTagClick(tag)}
-                          compact
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // ========================
-  // 桌面端：三行完整展示
-  // ========================
   return (
     <div className="sticky top-0 z-30 bg-[#1b2838]/95 backdrop-blur-md border-b border-[#2a475e] shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 space-y-2">
-        {tierConfig.map(({ label, tags }, tierIdx) => (
-          tags.length > 0 && (
-            <div key={tierIdx} className="flex items-center gap-2 flex-wrap">
-              <span className="text-[#8f98a0] text-sm w-20 shrink-0 text-left font-bold">
-                {label}
-              </span>
-              {tierIdx === 0 && (
-                <TagButton
-                  tag="全部游戏"
-                  isSelected={selectedTag === null && !searchQuery}
-                  onClick={resetAll}
-                />
-              )}
-              {tags.map(tag => (
-                <TagButton
-                  key={tag}
-                  tag={tag}
-                  isSelected={selectedTag === tag}
-                  onClick={() => onSelectTag(tag)}
-                />
-              ))}
-            </div>
-          )
-        ))}
+      <div className="max-w-7xl mx-auto px-2 md:px-8 py-2">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <button className={button} onClick={() => { onReset(); setExpanded(false); }}>全部游戏</button>
+          <div className="hidden md:flex gap-1.5">
+            {common.map(tag => <button key={tag} aria-pressed={tag === selectedTag} className={button + ' aria-pressed:bg-[#285578]'} onClick={() => selectTag(tag)}>{tag}</button>)}
+          </div>
+          <button aria-expanded={expanded} aria-controls="catalog-filters" className={button} onClick={() => setExpanded(!expanded)}>
+            {expanded ? '收起筛选' : selectedTag || '更多筛选'}
+          </button>
+          <select aria-label="游玩状态" className="bg-[#202d39] rounded px-1 py-1 text-sm border border-[#3d4450]" value={status} onChange={event => onStatus(event.target.value)}>
+            <option value="">所有状态</option>
+            <option value="playing">游玩中</option><option value="cleared">已通关</option>
+            <option value="completed">全成就</option><option value="on-hold">搁置</option><option value="dropped">放弃</option>
+          </select>
+          <span aria-live="polite" className="ml-auto text-xs text-[#b6c8d7]">{count} 款</span>
+        </div>
+        {expanded && <div id="catalog-filters" className="mt-2 max-h-[55dvh] overflow-auto space-y-2">
+          {groups.map(group => <div key={group.label} className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-[#b6c8d7] mr-2">{group.label}</span>
+            {group.tags.map(tag => <button key={tag} aria-pressed={selectedTag === tag} className={button + ' aria-pressed:bg-[#285578]'} onClick={() => selectTag(tag)}>{tag}</button>)}
+          </div>)}
+        </div>}
       </div>
     </div>
   );

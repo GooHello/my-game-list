@@ -142,7 +142,7 @@
   },
   {
     "id": "火力苏达t3",
-    "title": "火力苏达T3",
+    "title": "火力苏打（T3 Arena）",
     "appId": "99935473",
     "cover": "/covers/c46e72687.jpg",
     "playtime": "",
@@ -346,7 +346,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "远光84",
@@ -421,7 +421,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "穿越火线",
@@ -444,7 +444,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "titanfall2",
@@ -597,7 +597,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "光环无限战役",
@@ -3906,7 +3906,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "极限竞速地平线5",
@@ -4063,20 +4063,16 @@
   {
     "id": "gti赛车",
     "title": "GTI赛车",
-    "appId": "690790",
+    "appId": "3000",
     "cover": "/covers/c765c920c.jpg",
     "playtime": "",
     "showPlaytime": false,
     "playStatus": "cleared",
     "tags": [
       "竞速",
-      "汽车模拟",
-      "模拟",
-      "多人",
-      "虚拟现实",
       "驾驶",
-      "越野",
-      "体育"
+      "单人",
+      "多人"
     ],
     "isAnchor": false,
     "orderWeight": 0,
@@ -4167,7 +4163,7 @@
   {
     "id": "fifa23",
     "title": "FIFA 23",
-    "appId": "900039805",
+    "appId": "1811260",
     "cover": "/covers/fifa23.jpg",
     "playtime": "",
     "showPlaytime": false,
@@ -4796,7 +4792,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "崛起罗马之子",
@@ -4871,7 +4867,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "波斯王子失落的王冠",
@@ -6512,8 +6508,8 @@
   },
   {
     "id": "口袋妖怪",
-    "title": "口袋妖怪",
-    "appId": "99935900",
+    "title": "宝可梦 绿宝石（口袋妖怪 绿宝石）",
+    "appId": null,
     "cover": "/covers/cc4624ce7.jpg",
     "playtime": "",
     "showPlaytime": false,
@@ -6521,9 +6517,8 @@
     "tags": [
       "角色扮演",
       "回合制",
-      "收集",
       "冒险",
-      "多人"
+      "GBA"
     ],
     "isAnchor": false,
     "orderWeight": 0,
@@ -6531,7 +6526,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": null
   },
   {
     "id": "蔚蓝倒影幻舞少女之剑",
@@ -6624,7 +6619,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "地狱边境",
@@ -6907,7 +6902,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "人类一败涂地",
@@ -6938,7 +6933,7 @@
   {
     "id": "我还活着",
     "title": "我还活着",
-    "appId": "900196549",
+    "appId": "214250",
     "cover": "/covers/ce869c0ef.jpg",
     "playtime": "",
     "showPlaytime": false,
@@ -7221,18 +7216,17 @@
   },
   {
     "id": "银河战士",
-    "title": "银河战士",
-    "appId": "900005968",
+    "title": "银河战士 生存恐惧",
+    "appId": null,
     "cover": "/covers/c7e8b046b.jpg",
     "playtime": "",
     "showPlaytime": false,
     "playStatus": "cleared",
     "tags": [
-      "类银河战士",
-      "科幻",
-      "探索",
       "动作",
-      "平台游戏"
+      "冒险",
+      "类银河战士恶魔城",
+      "单人"
     ],
     "isAnchor": false,
     "orderWeight": 0,
@@ -7240,7 +7234,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": null
   },
   {
     "id": "暗影火炬城",
@@ -7341,7 +7335,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "魔兽争霸3重制版",
@@ -7364,7 +7358,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "家园高清重制版合集",
@@ -7888,18 +7882,17 @@
   },
   {
     "id": "皮克敏",
-    "title": "皮克敏",
-    "appId": "900127737",
+    "title": "皮克敏1",
+    "appId": null,
     "cover": "/covers/c755e6393.jpg",
     "playtime": "",
     "showPlaytime": false,
     "playStatus": "cleared",
     "tags": [
       "策略",
-      "冒险",
-      "实时战略",
-      "可爱",
-      "探索"
+      "即时战略",
+      "解谜",
+      "单人"
     ],
     "isAnchor": false,
     "orderWeight": 0,
@@ -7907,7 +7900,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": null
   },
   {
     "id": "战争游戏欧洲扩张",
@@ -8174,7 +8167,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "刀塔2",
@@ -8252,18 +8245,16 @@
   },
   {
     "id": "梦幻模拟战",
-    "title": "梦幻模拟战",
-    "appId": "99934215",
+    "title": "梦幻模拟战2",
+    "appId": null,
     "cover": "/covers/c2677e8e2.jpg",
     "playtime": "",
     "showPlaytime": false,
     "playStatus": "cleared",
     "tags": [
-      "战棋",
       "策略角色扮演",
       "回合制",
-      "日式RPG",
-      "多人"
+      "单人"
     ],
     "isAnchor": false,
     "orderWeight": 0,
@@ -8271,7 +8262,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": null
   },
   {
     "id": "幽浮2",
@@ -8320,7 +8311,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "皇家骑士团重生",
@@ -8532,18 +8523,17 @@
   },
   {
     "id": "重装机兵leynos2saturn致敬精选辑",
-    "title": "重装机兵 Leynos 2 Saturn 致敬精选辑",
-    "appId": "900175986",
+    "title": "重装机兵3（NDS）",
+    "appId": null,
     "cover": "/covers/c6800f483.jpg",
     "playtime": "",
     "showPlaytime": false,
     "playStatus": "cleared",
     "tags": [
-      "动作",
-      "射击",
-      "复古",
-      "2D",
-      "街机"
+      "角色扮演",
+      "回合制",
+      "冒险",
+      "NDS"
     ],
     "isAnchor": false,
     "orderWeight": 0,
@@ -8551,7 +8541,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": null
   },
   {
     "id": "循环英雄",
@@ -8920,7 +8910,7 @@
   {
     "id": "万智牌竞技场",
     "title": "万智牌：竞技场",
-    "appId": "900017357",
+    "appId": "2141910",
     "cover": "/covers/c1caf29b4.jpg",
     "playtime": "",
     "showPlaytime": false,
@@ -8961,7 +8951,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "邪恶冥刻",
@@ -9791,7 +9781,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "腐蚀",
@@ -10880,7 +10870,7 @@
     "pros": null,
     "cons": null,
     "remark": null,
-    "idSource": "steam"
+    "idSource": "heybox"
   },
   {
     "id": "致命框架",

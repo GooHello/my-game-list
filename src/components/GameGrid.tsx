@@ -60,7 +60,7 @@ function LazyMount({ children }: { children: ReactNode }) {
   return (
     <div ref={ref}>
       {visible ? children : (
-        <div className="aspect-[3/4] bg-[#10141b] border border-[#3d4450]/30" />
+        <div className="pb-6 md:pb-0"><div className="aspect-[3/4] bg-[#10141b] border border-[#3d4450]/30" /></div>
       )}
     </div>
   );

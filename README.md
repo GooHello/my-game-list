@@ -64,6 +64,12 @@ npm run admin    # 启动管理面板
 
 ---
 
+## Excel 导入与封面
+
+`npm run import-excel` 预览新增、表外保留和已有字段差异。`npm run import-excel -- --apply` 只新增游戏。需要更新已有字段时，先预览指定条目，例如 `npm run import-excel -- --id=titanfall2 --fields=tags,playStatus`，核实后在同一命令末尾加 `--apply`。实际写入前会备份到 `data/backup/games_import_*.json`。表外游戏与空单元格均保留原值。修改平台编号需同时提供并选中 `appId,idSource`。
+
+维护非 Steam 封面时，可在 `data/cover-sources.json` 按游戏 ID 登记已核实的标题、作品页与图片 URL。后台优先使用这一来源；其他条目仅接受小黑盒编号和标题匹配，手游也可使用 App Store 游戏分类下唯一的同名结果。无法确认时保留原图，支持手动上传。
+
 ## 📁 项目结构
 
 ```

@@ -17,13 +17,13 @@ const { exec } = require('child_process');
 const axios = require('axios');
 const cheerio = require('cheerio');
 const { generateId, validateGame, coverNameFor } = require('../scripts/lib/utils');
-const { fetchMobileCover } = require('../scripts/lib/mobile-fetcher');
+const { fetchMobileCover, HEYBOX_ID_PATTERN } = require('../scripts/lib/mobile-fetcher');
 const { ensureThumb } = require('../scripts/lib/thumbs');
 
 const execAsync = promisify(exec);
 
 const app = express();
-const PORT = 4000;
+const PORT = Number(process.env.PORT || 4000);
 const ROOT = path.join(__dirname, '..');
 const GAMES_JSON = path.join(ROOT, 'data', 'games.json');
 const COVERS_DIR = path.join(ROOT, 'public', 'covers');
@@ -114,7 +114,7 @@ app.put('/api/games/:id', (req, res) => {
     if (idx === -1) return res.status(404).json({ error: '游戏不存在' });
 
     // 只允许更新白名单字段，忽略其余输入（包括 id）
-    const UPDATABLE = ['title', 'appId', 'cover', 'playtime', 'showPlaytime', 'playStatus',
+    const UPDATABLE = ['title', 'appId', 'idSource', 'cover', 'playtime', 'showPlaytime', 'playStatus',
       'tags', 'isAnchor', 'orderWeight', 'reviewFile', 'pros', 'cons', 'remark'];
     const patch = {};
     for (const field of UPDATABLE) {
@@ -140,7 +140,8 @@ app.post('/api/games', (req, res) => {
     const newGame = {
       id: generateId(req.body.title),
       title: req.body.title,
-      appId: req.body.appId || '',
+      appId: req.body.appId || null,
+      idSource: req.body.idSource === undefined ? (req.body.appId ? (HEYBOX_ID_PATTERN.test(req.body.appId) ? 'heybox' : 'steam') : null) : req.body.idSource,
       cover: req.body.cover || '',
       playtime: req.body.playtime || '',
       showPlaytime: req.body.showPlaytime || false,
@@ -215,7 +216,7 @@ app.post('/api/covers/:id', upload.single('cover'), async (req, res) => {
 app.post('/api/covers/:id/steam', async (req, res) => {
   try {
     const { appId } = req.body;
-    if (!appId) return res.status(400).json({ error: '缺少 appId' });
+    if (!/^\d+$/.test(appId) || HEYBOX_ID_PATTERN.test(appId)) return res.status(400).json({ error: '请输入 Steam AppID' });
 
     const fileName = coverNameFor(req.params.id);
     const filePath = path.join(COVERS_DIR, fileName);
@@ -244,6 +245,7 @@ app.post('/api/covers/:id/steam', async (req, res) => {
         if (game) {
           game.cover = coverPath;
           game.appId = appId;
+          game.idSource = 'steam';
           fs.writeFileSync(GAMES_JSON, JSON.stringify(games, null, 2), 'utf8');
         }
         return res.json({ success: true, cover: coverPath });
@@ -255,29 +257,21 @@ app.post('/api/covers/:id/steam', async (req, res) => {
   }
 });
 
-// 从手游数据源下载封面（小黑盒 → TapTap → 好游快爆 → Bing 级联）
+// 非 Steam 封面：先按已核实的作品图源获取，否则要求唯一的身份匹配。
 app.post('/api/covers/:id/mobile', async (req, res) => {
   try {
-    const games = JSON.parse(fs.readFileSync(GAMES_JSON, 'utf8'));
-    const game = games.find(g => g && g.id === req.params.id);
+    const read = () => JSON.parse(fs.readFileSync(GAMES_JSON, 'utf8'));
+    const game = read().find(g => g && g.id === req.params.id);
     if (!game) return res.status(404).json({ error: '游戏不存在' });
-
     const result = await fetchMobileCover(game, COVERS_DIR);
-    if (!result) {
-      return res.status(500).json({ error: '所有数据源均抓取失败（小黑盒/TapTap/好游快爆/Bing）' });
+    if (!result) return res.status(422).json({ error: '未找到可确认的作品封面，已保留原图。可手动上传。' });
+    const games = read();
+    const current = games.find(g => g && g.id === game.id);
+    if (!current) return res.status(404).json({ error: '游戏已删除' });
+    if (current.cover !== result.coverPath) {
+      current.cover = result.coverPath;
+      fs.writeFileSync(GAMES_JSON, JSON.stringify(games, null, 2), 'utf8');
     }
-
-    // 清理旧的 Bing 兜底图，避免孤儿文件堆积
-    if (game.cover && game.cover.includes('bing_')) {
-      const oldFile = path.join(ROOT, 'public', game.cover);
-      if (fs.existsSync(oldFile)) {
-        try { fs.unlinkSync(oldFile); } catch (e) { /* 删除失败不影响主流程 */ }
-      }
-    }
-
-    game.cover = result.coverPath;
-    await ensureThumb(path.join(ROOT, 'public', result.coverPath));
-    fs.writeFileSync(GAMES_JSON, JSON.stringify(games, null, 2), 'utf8');
     res.json({ success: true, cover: result.coverPath, source: result.source });
   } catch (e) {
     res.status(500).json({ error: e.message });
@@ -437,6 +431,7 @@ app.listen(PORT, '127.0.0.1', () => {
   console.log('');
 
   // 自动打开浏览器
+  if (process.argv.includes('--no-open')) return;
   const { platform } = process;
   const cmd = platform === 'win32' ? 'start' : platform === 'darwin' ? 'open' : 'xdg-open';
   exec(`${cmd} http://localhost:${PORT}`);

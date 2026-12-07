@@ -68,6 +68,15 @@ const dupIds = ids.filter((id, i) => ids.indexOf(id) !== i);
 if (dupIds.length === 0) ok('无重复 id');
 else fail(`重复 id: ${[...new Set(dupIds)].join(', ')}`);
 
+const platformIds = new Map();
+for (const g of games.filter(Boolean)) {
+  if (!g.idSource || !g.appId) continue;
+  const key = g.idSource + ':' + g.appId;
+  if (g.idSource === 'steam' && /^(999\d{5}|900\d{6})$/.test(g.appId)) fail('疑似小黑盒 ID 被标为 Steam：' + g.title);
+  if (platformIds.has(key)) warn('重复平台编号 ' + key + '：' + platformIds.get(key) + ' / ' + g.title);
+  else platformIds.set(key, g.title);
+}
+
 // 3. cover 路径必须指向真实文件（thumbs 子目录不算封面文件）
 const coverFiles = new Set(
   (fs.existsSync(COVERS_DIR) ? fs.readdirSync(COVERS_DIR) : [])
